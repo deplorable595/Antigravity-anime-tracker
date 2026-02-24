@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Anime Tracker</title>
+    <meta name="description"
+        content="A premium anime cataloging system powered by Antigravity — track, rate, and manage your anime collection.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ── Reset & Base ─────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-hover: rgba(255, 255, 255, 0.15);
+            --text-primary: #e8e8f0;
+            --text-secondary: #8888a0;
+            --text-muted: #55556a;
+            --accent-1: #7c3aed;
+            --accent-2: #a855f7;
+            --accent-3: #c084fc;
+            --accent-gradient: linear-gradient(135deg, #7c3aed, #a855f7, #ec4899);
+            --accent-glow: rgba(124, 58, 237, 0.3);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --score-gold: #fbbf24;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ── Ambient Background ───────────────────────── */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .ambient-orb:nth-child(1) {
+            width: 600px;
+            height: 600px;
+            background: #7c3aed;
+            top: -200px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .ambient-orb:nth-child(2) {
+            width: 500px;
+            height: 500px;
+            background: #ec4899;
+            bottom: -200px;
+            right: -100px;
+            animation-delay: -7s;
+        }
+
+        .ambient-orb:nth-child(3) {
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+            top: 40%;
+            left: 60%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -50px) scale(1.05);
+            }
+
+            66% {
+                transform: translate(-20px, 30px) scale(0.95);
+            }
+        }
+
+        /* ── Main Container ───────────────────────────── */
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 32px;
+        }
+
+        /* ── Header ───────────────────────────────────── */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-3);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .header__badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent-2);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        .header__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #fff 0%, #c084fc 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .header__subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* ── Stats Bar ────────────────────────────────── */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .stat-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            backdrop-filter: blur(20px);
+            transition: var(--transition);
+        }
+
+        .stat-chip:hover {
+            border-color: var(--glass-border-hover);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-chip__icon {
+            font-size: 1.3rem;
+        }
+
+        .stat-chip__label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-chip__value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* ── Toolbar ──────────────────────────────────── */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .toolbar__search {
+            flex: 1;
+            min-width: 250px;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .toolbar__search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .toolbar__search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .toolbar__search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .toolbar__search-input:focus {
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .toolbar__filters {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--glass-border-hover);
+            color: var(--text-primary);
+            background: var(--bg-card-hover);
+        }
+
+        .filter-btn.active {
+            background: rgba(124, 58, 237, 0.15);
+            border-color: rgba(124, 58, 237, 0.4);
+            color: var(--accent-3);
+        }
+
+        /* ── Anime Grid ───────────────────────────────── */
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        /* ── Anime Card ───────────────────────────────── */
+        .anime-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(20px);
+            transition: var(--transition);
+            overflow: hidden;
+            cursor: default;
+            display: flex;
+            gap: 0;
+        }
+
+        .anime-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 2;
+        }
+
+        .anime-card:hover {
+            border-color: var(--glass-border-hover);
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(124, 58, 237, 0.1);
+        }
+
+        .anime-card:hover::before {
+            opacity: 1;
+        }
+
+        .anime-card__image {
+            width: 110px;
+            min-height: 160px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .anime-card__image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .anime-card__image--placeholder {
+            width: 110px;
+            min-height: 160px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(236, 72, 153, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .anime-card__body {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .anime-card__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .anime-card__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .anime-card__id {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .anime-card__meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .meta-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .meta-tag__icon {
+            font-size: 0.9rem;
+        }
+
+        /* ── Score Display ────────────────────────────── */
+        .anime-card__scores {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .score-block {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+
+        .score-block__label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 2px;
+        }
+
+        .score-block__value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .score-block__value--mal {
+            color: var(--score-gold);
+        }
+
+        .score-block__value--personal {
+            color: var(--accent-3);
+        }
+
+        .score-block__value--na {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ── Star Rating ──────────────────────────────── */
+        .stars {
+            display: flex;
+            gap: 2px;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .star {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .star.filled {
+            color: var(--score-gold);
+        }
+
+        /* ── Footer Row ───────────────────────────────── */
+        .anime-card__footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 6px;
+        }
+
+        .studio-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: var(--accent-3);
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .status-badge--completed {
+            background: rgba(34, 197, 94, 0.12);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .status-badge--watching {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .status-badge--plan {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .status-badge--dropped {
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .status-badge--on-hold {
+            background: rgba(168, 85, 247, 0.12);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.25);
+        }
+
+        .status-badge--airing {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            animation: airingPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes airingPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 12px 2px rgba(239, 68, 68, 0.15);
+            }
+        }
+
+        .status-badge--upcoming {
+            background: rgba(6, 182, 212, 0.12);
+            color: #22d3ee;
+            border: 1px solid rgba(6, 182, 212, 0.25);
+        }
+
+        /* ── Carousel Section ──────────────────────────── */
+        .section {
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .section:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .section:nth-child(3) {
+            animation-delay: 0.25s;
+        }
+
+        .section__header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section__dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .section__dot--live {
+            background: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .section__dot--upcoming {
+            background: #22d3ee;
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+        }
+
+        .section__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .section__count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-weight: 600;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+        }
+
+        .carousel {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding-bottom: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+        }
+
+        .carousel::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .carousel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .carousel::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .carousel::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .carousel-card {
+            flex: 0 0 200px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(20px);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .carousel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 2;
+        }
+
+        .carousel-card--airing::before {
+            background: linear-gradient(135deg, #ef4444, #f97316);
+        }
+
+        .carousel-card--upcoming::before {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+        }
+
+        .carousel-card:hover {
+            border-color: var(--glass-border-hover);
+            background: var(--bg-card-hover);
+            transform: translateY(-3px);
+        }
+
+        .carousel-card:hover::before {
+            opacity: 1;
+        }
+
+        .carousel-card__img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .carousel-card__img-placeholder {
+            width: 100%;
+            height: 130px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.15), rgba(236, 72, 153, 0.15));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .carousel-card__content {
+            padding: 10px 12px;
+        }
+
+        .carousel-card__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .carousel-card__info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .carousel-card__score {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--score-gold);
+        }
+
+        .carousel-card__eps {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .carousel-card__footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .carousel-card__studio {
+            font-size: 0.75rem;
+            color: var(--accent-3);
+            font-weight: 500;
+        }
+
+        .section__divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+            margin: 12px 0 32px;
+        }
+
+        /* ── Empty State ──────────────────────────────── */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .empty-state__icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .empty-state__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-state__text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* ── Loading ──────────────────────────────────── */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px;
+            gap: 20px;
+        }
+
+        .loading__spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent-2);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading__text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ── Add Button ───────────────────────────────── */
+        .add-btn {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 56px;
+            height: 56px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 8px 32px var(--accent-glow);
+            transition: var(--transition);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 12px 40px rgba(124, 58, 237, 0.5);
+        }
+
+        /* ── Modal ────────────────────────────────────── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 32px;
+            width: 90%;
+            max-width: 480px;
+            transform: translateY(20px) scale(0.95);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.visible .modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal__title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .form-group select option {
+            background: var(--bg-secondary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal__actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn--primary {
+            background: var(--accent-gradient);
+            color: white;
+        }
+
+        .btn--primary:hover {
+            box-shadow: 0 8px 24px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn--ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn--ghost:hover {
+            border-color: var(--glass-border-hover);
+            color: var(--text-primary);
+        }
+
+        /* ── Toast ────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            right: 32px;
+            padding: 14px 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 300;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ── Animations ───────────────────────────────── */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .anime-card {
+            animation: cardIn 0.5s ease-out both;
+        }
+
+        /* ── Responsive ───────────────────────────────── */
+        @media (max-width: 768px) {
+            .app {
+                padding: 24px 16px;
+            }
+
+            .anime-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar__search {
+                max-width: 100%;
+            }
+
+            .toolbar__filters {
+                overflow-x: auto;
+            }
+
+            .stats-bar {
+                gap: 8px;
+            }
+
+            .stat-chip {
+                padding: 10px 14px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="ambient-orb"></div>
+        <div class="ambient-orb"></div>
+        <div class="ambient-orb"></div>
+    </div>
+
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__badge">
+                <span>Live</span>
+            </div>
+            <h1 class="header__title">Antigravity Anime Tracker</h1>
+            <p class="header__subtitle">Your premium anime cataloging system — powered by Spring Boot & Jikan API</p>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-chip">
+                <span class="stat-chip__icon">📺</span>
+                <div>
+                    <div class="stat-chip__label">Total</div>
+                    <div class="stat-chip__value" id="statTotal">—</div>
+                </div>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-chip__icon">✅</span>
+                <div>
+                    <div class="stat-chip__label">Completed</div>
+                    <div class="stat-chip__value" id="statCompleted">—</div>
+                </div>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-chip__icon">👀</span>
+                <div>
+                    <div class="stat-chip__label">Watching</div>
+                    <div class="stat-chip__value" id="statWatching">—</div>
+                </div>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-chip__icon">⭐</span>
+                <div>
+                    <div class="stat-chip__label">Avg Score</div>
+                    <div class="stat-chip__value" id="statAvgScore">—</div>
+                </div>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-chip__icon">🏢</span>
+                <div>
+                    <div class="stat-chip__label">Studios</div>
+                    <div class="stat-chip__value" id="statStudios">—</div>
+                </div>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-chip__icon">🔴</span>
+                <div>
+                    <div class="stat-chip__label">Airing</div>
+                    <div class="stat-chip__value" id="statAiring">—</div>
+                </div>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-chip__icon">📅</span>
+                <div>
+                    <div class="stat-chip__label">Upcoming</div>
+                    <div class="stat-chip__value" id="statUpcoming">—</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Now Airing Section -->
+        <div class="section" id="airingSection" style="display:none">
+            <div class="section__header">
+                <span class="section__dot section__dot--live"></span>
+                <h2 class="section__title">Now Airing</h2>
+                <span class="section__count" id="airingCount">0</span>
+            </div>
+            <div class="carousel-wrapper">
+                <div class="carousel" id="airingCarousel"></div>
+            </div>
+            <div class="section__divider"></div>
+        </div>
+
+        <!-- Coming Next Section -->
+        <div class="section" id="upcomingSection" style="display:none">
+            <div class="section__header">
+                <span class="section__dot section__dot--upcoming"></span>
+                <h2 class="section__title">Coming Next</h2>
+                <span class="section__count" id="upcomingCount">0</span>
+            </div>
+            <div class="carousel-wrapper">
+                <div class="carousel" id="upcomingCarousel"></div>
+            </div>
+            <div class="section__divider"></div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar__search">
+                <span class="toolbar__search-icon">🔍</span>
+                <input type="text" class="toolbar__search-input" id="searchInput" placeholder="Search anime...">
+            </div>
+            <div class="toolbar__filters" id="filterBtns">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="Currently Airing">🔴 Airing</button>
+                <button class="filter-btn" data-filter="Upcoming">📅 Upcoming</button>
+                <button class="filter-btn" data-filter="Completed">Completed</button>
+                <button class="filter-btn" data-filter="Watching">Watching</button>
+                <button class="filter-btn" data-filter="Plan to Watch">Plan to Watch</button>
+            </div>
+        </div>
+
+        <!-- Anime Grid -->
+        <div id="animeContainer">
+            <div class="loading">
+                <div class="loading__spinner"></div>
+                <div class="loading__text">Loading your collection...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Button -->
+    <button class="add-btn" id="addBtn" title="Add anime manually">+</button>
+
+    <!-- Add Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 class="modal__title">➕ Add New Anime</h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label for="formTitle">Title</label>
+                    <input type="text" id="formTitle" placeholder="e.g. Attack on Titan" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="formEpisodes">Episodes</label>
+                        <input type="number" id="formEpisodes" placeholder="24" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="formScore">MAL Score</label>
+                        <input type="number" id="formScore" placeholder="8.5" min="0" max="10" step="0.1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="formRating">Personal Rating</label>
+                        <input type="number" id="formRating" placeholder="9.0" min="0" max="10" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="formStatus">Status</label>
+                        <select id="formStatus">
+                            <option value="Plan to Watch">Plan to Watch</option>
+                            <option value="Watching">Watching</option>
+                            <option value="Completed">Completed</option>
+                            <option value="On Hold">On Hold</option>
+                            <option value="Dropped">Dropped</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="formStudio">Studio</label>
+                        <input type="text" id="formStudio" placeholder="e.g. MAPPA">
+                    </div>
+                    <div class="form-group">
+                        <label for="formImage">Image URL</label>
+                        <input type="url" id="formImage" placeholder="https://example.com/image.jpg">
+                    </div>
+                </div>
+                <div class="modal__actions">
+                    <button type="button" class="btn btn--ghost" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Add Anime</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ── Configuration ──────────────────────────────
+        const API_BASE = '/api/anime';
+        let allAnime = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // ── DOM Elements ───────────────────────────────
+        const animeContainer = document.getElementById('animeContainer');
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.getElementById('filterBtns');
+        const addBtn = document.getElementById('addBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const addForm = document.getElementById('addForm');
+        const toast = document.getElementById('toast');
+
+        // ── Fetch Anime ────────────────────────────────
+        async function fetchAnime() {
+            try {
+                const res = await fetch(API_BASE);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                allAnime = await res.json();
+                updateStats();
+                renderAnime();
+            } catch (err) {
+                animeContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state__icon">⚠️</div>
+                        <div class="empty-state__title">Connection Error</div>
+                        <div class="empty-state__text">Could not connect to the API at ${API_BASE}. Make sure the Spring Boot backend is running.</div>
+                    </div>`;
+            }
+        }
+
+        // ── Update Stats ───────────────────────────────
+        function updateStats() {
+            document.getElementById('statTotal').textContent = allAnime.length;
+            document.getElementById('statCompleted').textContent = allAnime.filter(a => a.status === 'Completed').length;
+            document.getElementById('statWatching').textContent = allAnime.filter(a => a.status === 'Watching').length;
+
+            const scores = allAnime.filter(a => a.malScore != null).map(a => a.malScore);
+            const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '—';
+            document.getElementById('statAvgScore').textContent = avg;
+
+            const studios = new Set(allAnime.filter(a => a.studio).map(a => a.studio.name));
+            document.getElementById('statStudios').textContent = studios.size;
+
+            const airingCount = allAnime.filter(a => a.status === 'Currently Airing').length;
+            const upcomingCount = allAnime.filter(a => a.status === 'Upcoming').length;
+            document.getElementById('statAiring').textContent = airingCount;
+            document.getElementById('statUpcoming').textContent = upcomingCount;
+
+            // Render carousels
+            renderCarousel('airingCarousel', 'airingSection', 'airingCount',
+                allAnime.filter(a => a.status === 'Currently Airing'), 'airing');
+            renderCarousel('upcomingCarousel', 'upcomingSection', 'upcomingCount',
+                allAnime.filter(a => a.status === 'Upcoming'), 'upcoming');
+        }
+
+        // ── Render Carousel ─────────────────────────────
+        function renderCarousel(carouselId, sectionId, countId, items, type) {
+            const section = document.getElementById(sectionId);
+            const carousel = document.getElementById(carouselId);
+            const countEl = document.getElementById(countId);
+
+            if (items.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            countEl.textContent = items.length;
+
+            carousel.innerHTML = items.map(anime => {
+                const score = anime.malScore != null ? anime.malScore.toFixed(1) : 'N/A';
+                const eps = anime.episodes != null ? anime.episodes + ' eps' : 'TBA';
+                const studio = anime.studio ? escapeHtml(anime.studio.name) : 'Unknown';
+                const badgeClass = type === 'airing' ? 'status-badge--airing' : 'status-badge--upcoming';
+                const badgeText = type === 'airing' ? '● LIVE' : '◷ Soon';
+                const imgHtml = anime.imageUrl
+                    ? `<img class="carousel-card__img" src="${escapeHtml(anime.imageUrl)}" alt="${escapeHtml(anime.title)}" loading="lazy">`
+                    : `<div class="carousel-card__img-placeholder">🎬</div>`;
+
+                return `
+                    <div class="carousel-card carousel-card--${type}">
+                        ${imgHtml}
+                        <div class="carousel-card__content">
+                            <div class="carousel-card__title" title="${escapeHtml(anime.title)}">${escapeHtml(anime.title)}</div>
+                            <div class="carousel-card__info">
+                                <span class="carousel-card__score">⭐ ${score}</span>
+                                <span class="carousel-card__eps">${eps}</span>
+                            </div>
+                            <div class="carousel-card__footer">
+                                <span class="carousel-card__studio">${studio}</span>
+                                <span class="status-badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // ── Render Anime Cards ─────────────────────────
+        function renderAnime() {
+            let filtered = allAnime;
+
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(a => a.status === currentFilter);
+            }
+
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(a =>
+                    a.title.toLowerCase().includes(q) ||
+                    (a.studio && a.studio.name.toLowerCase().includes(q))
+                );
+            }
+
+            if (filtered.length === 0) {
+                animeContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state__icon">🎬</div>
+                        <div class="empty-state__title">No Anime Found</div>
+                        <div class="empty-state__text">${allAnime.length === 0
+                        ? 'Your collection is empty. Use the Python scraper or the + button to add anime!'
+                        : 'No anime match your current filters. Try a different search.'}</div>
+                    </div>`;
+                return;
+            }
+
+            animeContainer.innerHTML = `<div class="anime-grid">${filtered.map((anime, i) => createCard(anime, i)).join('')}</div>`;
+        }
+
+        function createCard(anime, index) {
+            const statusClass = getStatusClass(anime.status);
+            const stars = generateStars(anime.malScore);
+            const imgHtml = anime.imageUrl
+                ? `<div class="anime-card__image"><img src="${escapeHtml(anime.imageUrl)}" alt="${escapeHtml(anime.title)}" loading="lazy"></div>`
+                : `<div class="anime-card__image--placeholder">🎬</div>`;
+
+            return `
+                <div class="anime-card" style="animation-delay: ${index * 0.04}s">
+                    ${imgHtml}
+                    <div class="anime-card__body">
+                        <div>
+                            <div class="anime-card__header">
+                                <div class="anime-card__title">${escapeHtml(anime.title)}</div>
+                                <span class="anime-card__id">#${anime.id}</span>
+                            </div>
+                            <div class="anime-card__meta">
+                                <span class="meta-tag">
+                                    <span class="meta-tag__icon">📺</span>
+                                    ${anime.episodes != null ? anime.episodes + ' eps' : 'TBA'}
+                                </span>
+                            </div>
+                            <div class="anime-card__scores">
+                                <div class="score-block">
+                                    <div class="score-block__label">MAL</div>
+                                    <div class="score-block__value ${anime.malScore != null ? 'score-block__value--mal' : 'score-block__value--na'}">
+                                        ${anime.malScore != null ? anime.malScore.toFixed(1) : 'N/A'}
+                                    </div>
+                                </div>
+                                <div class="score-block">
+                                    <div class="score-block__label">Mine</div>
+                                    <div class="score-block__value ${anime.personalRating != null ? 'score-block__value--personal' : 'score-block__value--na'}">
+                                        ${anime.personalRating != null ? anime.personalRating.toFixed(1) : '—'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="anime-card__footer">
+                            <span class="studio-badge">${anime.studio ? escapeHtml(anime.studio.name) : 'Unknown'}</span>
+                            <span class="status-badge ${statusClass}">${escapeHtml(anime.status || 'Unknown')}</span>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function getStatusClass(status) {
+            const map = {
+                'Completed': 'status-badge--completed',
+                'Watching': 'status-badge--watching',
+                'Plan to Watch': 'status-badge--plan',
+                'On Hold': 'status-badge--on-hold',
+                'Dropped': 'status-badge--dropped',
+                'Currently Airing': 'status-badge--airing',
+                'Upcoming': 'status-badge--upcoming'
+            };
+            return map[status] || 'status-badge--plan';
+        }
+
+        function generateStars(score) {
+            if (score == null) return '';
+            const filled = Math.round(score / 2);
+            return Array.from({ length: 5 }, (_, i) =>
+                `<span class="star ${i < filled ? 'filled' : ''}">★</span>`
+            ).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ── Search ─────────────────────────────────────
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderAnime();
+        });
+
+        // ── Filters ────────────────────────────────────
+        filterBtns.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('filter-btn')) return;
+            filterBtns.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            currentFilter = e.target.dataset.filter;
+            renderAnime();
+        });
+
+        // ── Modal ──────────────────────────────────────
+        addBtn.addEventListener('click', () => modalOverlay.classList.add('visible'));
+        cancelBtn.addEventListener('click', () => modalOverlay.classList.remove('visible'));
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) modalOverlay.classList.remove('visible');
+        });
+
+        // ── Add Form Submit ────────────────────────────
+        addForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imgVal = document.getElementById('formImage').value.trim();
+
+            const payload = {
+                title: document.getElementById('formTitle').value.trim(),
+                episodes: document.getElementById('formEpisodes').value ? parseInt(document.getElementById('formEpisodes').value) : null,
+                malScore: document.getElementById('formScore').value ? parseFloat(document.getElementById('formScore').value) : null,
+                personalRating: document.getElementById('formRating').value ? parseFloat(document.getElementById('formRating').value) : null,
+                status: document.getElementById('formStatus').value,
+                imageUrl: imgVal ? imgVal : null,
+                studio: document.getElementById('formStudio').value.trim()
+                    ? { name: document.getElementById('formStudio').value.trim() }
+                    : null
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    showToast('✅ Anime added successfully!');
+                    modalOverlay.classList.remove('visible');
+                    addForm.reset();
+                    await fetchAnime();
+                } else {
+                    showToast('⚠️ Failed to add anime');
+                }
+            } catch {
+                showToast('❌ Could not connect to backend');
+            }
+        });
+
+        // ── Toast ──────────────────────────────────────
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ── Init ───────────────────────────────────────
+        fetchAnime();
+
+        // Auto-refresh every 10 seconds
+        setInterval(fetchAnime, 10000);
+    </script>
+</body>
+
+</html>
